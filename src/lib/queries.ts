@@ -36,11 +36,11 @@ const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ?
 function normalizar(row: Record<string, unknown>): Coleta {
   return {
     ...(row as unknown as Coleta),
-    fotos: Array.isArray(row.fotos) ? (row.fotos as FotoRegistro[]) : [],
-    equipes: one(row.equipes as Coleta["equipes"]),
-    pesagens: one(row.pesagens as Coleta["pesagens"]),
-    triagem: one(row.triagem as Coleta["triagem"]),
-    destinacao: one(row.destinacao as Coleta["destinacao"]),
+    fotos: Array.isArray(row["fotos"]) ? (row["fotos"] as FotoRegistro[]) : [],
+    equipes: one(row["equipes"] as Coleta["equipes"]),
+    pesagens: one(row["pesagens"] as Coleta["pesagens"]),
+    triagem: one(row["triagem"] as Coleta["triagem"]),
+    destinacao: one(row["destinacao"] as Coleta["destinacao"]),
   };
 }
 
@@ -123,7 +123,7 @@ export const blocosQuery = (limite: number) =>
         .order("bloco", { ascending: false })
         .limit(limite);
       if (error) throw error;
-      return (data ?? []).map((b) => ({ ...(b as unknown as Bloco), coletas: one((b as Record<string, unknown>).coletas as Bloco["coletas"]) }));
+      return (data ?? []).map((b) => ({ ...(b as unknown as Bloco), coletas: one((b as Record<string, unknown>)["coletas"] as Bloco["coletas"]) }));
     },
   });
 
@@ -137,7 +137,7 @@ export const blocosDaColetaQuery = (coletaId: string) =>
         .eq("coleta_id", coletaId)
         .order("bloco", { ascending: true });
       if (error) throw error;
-      return (data ?? []).map((b) => ({ ...(b as unknown as Bloco), coletas: one((b as Record<string, unknown>).coletas as Bloco["coletas"]) }));
+      return (data ?? []).map((b) => ({ ...(b as unknown as Bloco), coletas: one((b as Record<string, unknown>)["coletas"] as Bloco["coletas"]) }));
     },
   });
 

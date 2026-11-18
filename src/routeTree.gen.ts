@@ -13,7 +13,12 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedAuditoriaRouteImport } from './routes/_authenticated/auditoria'
+import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
+import { Route as AuthenticatedServidoresRouteImport } from './routes/_authenticated/servidores'
+import { Route as AuthenticatedUnidadesRouteImport } from './routes/_authenticated/unidades'
 import { Route as AuthenticatedManifestosIndexRouteImport } from './routes/_authenticated/manifestos.index'
+import { Route as AuthenticatedManifestosIdRouteImport } from './routes/_authenticated/manifestos.$id'
 import { Route as AuthenticatedManifestosNovaRouteImport } from './routes/_authenticated/manifestos.nova'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -35,10 +40,36 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAuditoriaRoute = AuthenticatedAuditoriaRouteImport.update({
+  id: '/auditoria',
+  path: '/auditoria',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRelatoriosRoute = AuthenticatedRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedServidoresRoute = AuthenticatedServidoresRouteImport.update({
+  id: '/servidores',
+  path: '/servidores',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUnidadesRoute = AuthenticatedUnidadesRouteImport.update({
+  id: '/unidades',
+  path: '/unidades',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedManifestosIndexRoute =
   AuthenticatedManifestosIndexRouteImport.update({
     id: '/manifestos/',
     path: '/manifestos/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedManifestosIdRoute =
+  AuthenticatedManifestosIdRouteImport.update({
+    id: '/manifestos/$id',
+    path: '/manifestos/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedManifestosNovaRoute =
@@ -52,13 +83,23 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/auditoria': typeof AuthenticatedAuditoriaRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/servidores': typeof AuthenticatedServidoresRoute
+  '/unidades': typeof AuthenticatedUnidadesRoute
+  '/manifestos/$id': typeof AuthenticatedManifestosIdRoute
   '/manifestos/nova': typeof AuthenticatedManifestosNovaRoute
   '/manifestos/': typeof AuthenticatedManifestosIndexRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/auditoria': typeof AuthenticatedAuditoriaRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/servidores': typeof AuthenticatedServidoresRoute
+  '/unidades': typeof AuthenticatedUnidadesRoute
   '/': typeof AuthenticatedIndexRoute
+  '/manifestos/$id': typeof AuthenticatedManifestosIdRoute
   '/manifestos/nova': typeof AuthenticatedManifestosNovaRoute
   '/manifestos': typeof AuthenticatedManifestosIndexRoute
 }
@@ -67,22 +108,51 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/auditoria': typeof AuthenticatedAuditoriaRoute
+  '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/_authenticated/servidores': typeof AuthenticatedServidoresRoute
+  '/_authenticated/unidades': typeof AuthenticatedUnidadesRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/manifestos/$id': typeof AuthenticatedManifestosIdRoute
   '/_authenticated/manifestos/nova': typeof AuthenticatedManifestosNovaRoute
   '/_authenticated/manifestos/': typeof AuthenticatedManifestosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/reset-password' | '/manifestos/nova' | '/manifestos/'
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/auditoria'
+    | '/relatorios'
+    | '/servidores'
+    | '/unidades'
+    | '/manifestos/$id'
+    | '/manifestos/nova'
+    | '/manifestos/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/reset-password' | '/' | '/manifestos/nova' | '/manifestos'
+  to:
+    | '/auth'
+    | '/reset-password'
+    | '/auditoria'
+    | '/relatorios'
+    | '/servidores'
+    | '/unidades'
+    | '/'
+    | '/manifestos/$id'
+    | '/manifestos/nova'
+    | '/manifestos'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/auditoria'
+    | '/_authenticated/relatorios'
+    | '/_authenticated/servidores'
+    | '/_authenticated/unidades'
     | '/_authenticated/'
+    | '/_authenticated/manifestos/$id'
     | '/_authenticated/manifestos/nova'
     | '/_authenticated/manifestos/'
   fileRoutesById: FileRoutesById
@@ -123,11 +193,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/auditoria': {
+      id: '/_authenticated/auditoria'
+      path: '/auditoria'
+      fullPath: '/auditoria'
+      preLoaderRoute: typeof AuthenticatedAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios': {
+      id: '/_authenticated/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof AuthenticatedRelatoriosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/servidores': {
+      id: '/_authenticated/servidores'
+      path: '/servidores'
+      fullPath: '/servidores'
+      preLoaderRoute: typeof AuthenticatedServidoresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/unidades': {
+      id: '/_authenticated/unidades'
+      path: '/unidades'
+      fullPath: '/unidades'
+      preLoaderRoute: typeof AuthenticatedUnidadesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/manifestos/': {
       id: '/_authenticated/manifestos/'
       path: '/manifestos'
       fullPath: '/manifestos/'
       preLoaderRoute: typeof AuthenticatedManifestosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/manifestos/$id': {
+      id: '/_authenticated/manifestos/$id'
+      path: '/manifestos/$id'
+      fullPath: '/manifestos/$id'
+      preLoaderRoute: typeof AuthenticatedManifestosIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/manifestos/nova': {
@@ -141,13 +246,23 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAuditoriaRoute: typeof AuthenticatedAuditoriaRoute
+  AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
+  AuthenticatedServidoresRoute: typeof AuthenticatedServidoresRoute
+  AuthenticatedUnidadesRoute: typeof AuthenticatedUnidadesRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedManifestosIdRoute: typeof AuthenticatedManifestosIdRoute
   AuthenticatedManifestosNovaRoute: typeof AuthenticatedManifestosNovaRoute
   AuthenticatedManifestosIndexRoute: typeof AuthenticatedManifestosIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAuditoriaRoute: AuthenticatedAuditoriaRoute,
+  AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
+  AuthenticatedServidoresRoute: AuthenticatedServidoresRoute,
+  AuthenticatedUnidadesRoute: AuthenticatedUnidadesRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedManifestosIdRoute: AuthenticatedManifestosIdRoute,
   AuthenticatedManifestosNovaRoute: AuthenticatedManifestosNovaRoute,
   AuthenticatedManifestosIndexRoute: AuthenticatedManifestosIndexRoute,
 }

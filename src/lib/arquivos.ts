@@ -15,10 +15,12 @@ export async function enviarFoto(arquivo: File, pasta: string) {
 }
 
 /** Gera URLs assinadas em lote (uma chamada para N arquivos). */
-export async function urlsAssinadas(caminhos: string[]) {
+export async function urlsAssinadas(caminhos: string[]): Promise<Record<string, string>> {
   const unicos = Array.from(new Set(caminhos.filter(Boolean)));
-  if (!unicos.length) return {} as Record<string, string>;
+  if (!unicos.length) return {};
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(unicos, 60 * 60);
   if (error) throw error;
-  return Object.fromEntries((data ?? []).filter((d) => d.signedUrl && d.path).map((d) => [d.path!, d.signedUrl]));
+  const mapa: Record<string, string> = {};
+  for (const d of data ?? []) if (d.path && d.signedUrl) mapa[d.path] = d.signedUrl;
+  return mapa;
 }

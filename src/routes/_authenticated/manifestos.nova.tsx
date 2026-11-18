@@ -180,7 +180,7 @@ function NovaColeta() {
       <Card className="rounded-2xl border-border/70 p-4 shadow-card md:p-5">
         <Stepper steps={PASSOS} current={passo} completed={stepperDone} onStepClick={setPasso} />
         <p className="mt-3 text-center text-sm font-semibold md:hidden">
-          Etapa {passo + 1} de {PASSOS.length} · {PASSOS[passo].title}
+          Etapa {passo + 1} de {PASSOS.length} · {PASSOS[passo]?.title}
         </p>
       </Card>
 
@@ -336,11 +336,11 @@ function NovaColeta() {
             <div className="space-y-5">
               <Titulo icon={ClipboardCheck} titulo="Revisão do registro" texto="Confira os dados. Após validar, o registro é selado e não pode ser alterado." />
               <dl className="divide-y rounded-xl border">
-                <Linha rotulo="Equipe" valor={equipeSel ? `${equipeSel.codigo} · ${equipeSel.nome}` : "—"} ok={completos[0]} onEditar={() => setPasso(0)} />
-                <Linha rotulo="Local" valor={f.localizacao || "—"} ok={completos[1]} onEditar={() => setPasso(1)} />
-                <Linha rotulo="GPS / Placa" valor={gpsValido ? `${lat.toFixed(5)}, ${lng.toFixed(5)} · ${f.placa}` : "—"} ok={completos[1]} onEditar={() => setPasso(1)} />
-                <Linha rotulo="Resíduo" valor={f.tipo ? TIPOS_RESIDUO[f.tipo].label : "—"} ok={completos[2]} onEditar={() => setPasso(2)} />
-                <Linha rotulo="Peso líquido" valor={pesagem.liquido !== null ? kg(pesagem.liquido) : "—"} ok={completos[3]} onEditar={() => setPasso(3)} />
+                <Linha rotulo="Equipe" valor={equipeSel ? `${equipeSel.codigo} · ${equipeSel.nome}` : "—"} ok={!!completos[0]} onEditar={() => setPasso(0)} />
+                <Linha rotulo="Local" valor={f.localizacao || "—"} ok={!!completos[1]} onEditar={() => setPasso(1)} />
+                <Linha rotulo="GPS / Placa" valor={gpsValido ? `${lat.toFixed(5)}, ${lng.toFixed(5)} · ${f.placa}` : "—"} ok={!!completos[1]} onEditar={() => setPasso(1)} />
+                <Linha rotulo="Resíduo" valor={f.tipo ? TIPOS_RESIDUO[f.tipo].label : "—"} ok={!!completos[2]} onEditar={() => setPasso(2)} />
+                <Linha rotulo="Peso líquido" valor={pesagem.liquido !== null ? kg(pesagem.liquido) : "—"} ok={!!completos[3]} onEditar={() => setPasso(3)} />
                 <Linha rotulo="Fotos" valor={`${[f.fotoEquipe, f.fotoGps, f.fotoResiduo, f.fotoPesagem].filter(Boolean).length} anexadas`} ok onEditar={() => setPasso(0)} />
               </dl>
             </div>
