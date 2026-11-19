@@ -362,11 +362,16 @@ function NovaColeta() {
         <Button variant="outline" size="xl" className="!flex-none px-4" onClick={() => setPasso((p) => Math.max(0, p - 1))} disabled={passo === 0} aria-label="Etapa anterior">
           <ArrowLeft />
         </Button>
-        {passo < 4 && (
-          <Button variant={tudoValido ? "outline" : "default"} size="xl" onClick={() => setPasso((p) => p + 1)} disabled={!completos[passo]}>
-            Próxima <ArrowRight />
-          </Button>
-        )}
+        {passo < 4 &&
+          (tudoValido ? (
+            <Button variant="outline" size="xl" className="!flex-none px-4" onClick={() => setPasso((p) => p + 1)} aria-label="Próxima etapa">
+              <ArrowRight />
+            </Button>
+          ) : (
+            <Button size="xl" onClick={() => setPasso((p) => p + 1)} disabled={!completos[passo]}>
+              Próxima <ArrowRight />
+            </Button>
+          ))}
         {(passo === 4 || tudoValido) && (
           <Button variant="cta" size="xl" onClick={() => validar.mutate()} disabled={!tudoValido || validar.isPending}>
             {validar.isPending ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
@@ -396,10 +401,10 @@ function NovaColeta() {
             </div>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button size="xl" variant="cta" className="flex-1" onClick={() => resultado && navigate({ to: "/manifestos/$id", params: { id: resultado.id } })}>
+            <Button size="xl" variant="cta" className="sm:flex-1" onClick={() => resultado && navigate({ to: "/manifestos/$id", params: { id: resultado.id } })}>
               Ver manifesto
             </Button>
-            <Button size="xl" variant="outline" className="flex-1" onClick={() => window.location.reload()}>
+            <Button size="xl" variant="outline" className="sm:flex-1" onClick={() => window.location.reload()}>
               Nova coleta
             </Button>
           </div>

@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Traceability rules (status order, immutability, audit hash chain) are enforced by Postgres triggers, not the client — the database is the source of truth and RLS + triggers cannot be bypassed from the UI.
+- Multi-table writes that must be atomic (coleta + pesagem) go through a security-invoker SQL function (`registrar_coleta`) so RLS still applies.
+- List/detail reads use PostgREST embedded selects (`COLETA_SELECT` in `src/lib/queries.ts`) and dashboard aggregates use `metricas_painel()` — never per-row follow-up queries (no N+1).
+- Data is read from the browser Supabase client under RLS; access is granted by rows in `user_roles` (`is_servidor`), never by profile fields.
+- Uploaded photos/receipts live in the private `registros` bucket; store the object path in the row and resolve with batched signed URLs.
+- Mobile action buttons go in `ThumbBar` (fixed above the bottom nav) so every primary action is in the thumb zone.

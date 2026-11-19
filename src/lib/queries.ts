@@ -168,7 +168,7 @@ export const euQuery = () =>
       return {
         id: u.user.id,
         email: u.user.email ?? null,
-        nome: perfil.data?.nome || u.user.email || "Servidor",
+        nome: perfil.data?.nome || u.user.email?.split("@")[0] || "Servidor",
         matricula: perfil.data?.matricula ?? "",
         equipe: perfil.data?.equipe ?? "",
         papeis: roles,
