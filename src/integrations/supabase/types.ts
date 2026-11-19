@@ -185,6 +185,60 @@ export type Database = {
         }
         Relationships: []
       }
+      incentivos_historico: {
+        Row: {
+          alterado_por: string | null
+          alterado_por_nome: string
+          created_at: string
+          id: string
+          material: string
+          motivo: string
+          valor_anterior: number
+          valor_novo: number
+        }
+        Insert: {
+          alterado_por?: string | null
+          alterado_por_nome?: string
+          created_at?: string
+          id?: string
+          material: string
+          motivo?: string
+          valor_anterior: number
+          valor_novo: number
+        }
+        Update: {
+          alterado_por?: string | null
+          alterado_por_nome?: string
+          created_at?: string
+          id?: string
+          material?: string
+          motivo?: string
+          valor_anterior?: number
+          valor_novo?: number
+        }
+        Relationships: []
+      }
+      incentivos_material: {
+        Row: {
+          atualizado_por: string | null
+          material: string
+          updated_at: string
+          valor_por_tonelada: number
+        }
+        Insert: {
+          atualizado_por?: string | null
+          material: string
+          updated_at?: string
+          valor_por_tonelada: number
+        }
+        Update: {
+          atualizado_por?: string | null
+          material?: string
+          updated_at?: string
+          valor_por_tonelada?: number
+        }
+        Relationships: []
+      }
       pesagens: {
         Row: {
           coleta_id: string
@@ -332,6 +386,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      atualizar_incentivos: {
+        Args: { p_motivo: string; p_valores: Json }
+        Returns: number
+      }
       calcular_hash: {
         Args: {
           _anterior: string

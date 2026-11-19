@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import type { Composicao, StatusColeta } from "./dominio";
+import type { Composicao, Material, StatusColeta, TabelaIncentivos } from "./dominio";
 
 /** Uma única consulta com relacionamentos embutidos — evita N+1. */
 export const COLETA_SELECT =
@@ -175,5 +175,50 @@ export const euQuery = () =>
         autorizado: roles.length > 0,
         admin: roles.includes("admin"),
       };
+    },
+  });
+
+export interface IncentivoMaterial {
+  material: Material;
+  valor_por_tonelada: number;
+  atualizado_por: string | null;
+  updated_at: string;
+}
+
+export const incentivosQuery = () =>
+  queryOptions({
+    queryKey: ["incentivos", "valores"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("incentivos_material")
+        .select("material, valor_por_tonelada, atualizado_por, updated_at");
+      if (error) throw error;
+      const linhas = (data ?? []).map((l) => ({ ...l, valor_por_tonelada: Number(l.valor_por_tonelada) })) as IncentivoMaterial[];
+      const tabela: TabelaIncentivos = Object.fromEntries(linhas.map((l) => [l.material, l.valor_por_tonelada]));
+      return { linhas, tabela };
+    },
+  });
+
+export interface AlteracaoIncentivo {
+  id: string;
+  material: Material;
+  valor_anterior: number;
+  valor_novo: number;
+  motivo: string;
+  alterado_por_nome: string;
+  created_at: string;
+}
+
+export const historicoIncentivosQuery = () =>
+  queryOptions({
+    queryKey: ["incentivos", "historico"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("incentivos_historico")
+        .select("id, material, valor_anterior, valor_novo, motivo, alterado_por_nome, created_at")
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (error) throw error;
+      return (data ?? []).map((h) => ({ ...h, valor_anterior: Number(h.valor_anterior), valor_novo: Number(h.valor_novo) })) as AlteracaoIncentivo[];
     },
   });

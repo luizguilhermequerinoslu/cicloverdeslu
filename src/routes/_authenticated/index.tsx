@@ -13,7 +13,7 @@ import { MapaOperacional } from "@/components/slu/mapa-operacional";
 import { ThumbBar } from "@/components/slu/thumb-bar";
 import { useColetasRealtime } from "@/hooks/use-coletas-realtime";
 import { brl, calcularIncentivos, eficienciaReciclagem, toneladas, totalRecuperado } from "@/lib/dominio";
-import { coletasQuery, euQuery, metricasQuery } from "@/lib/queries";
+import { coletasQuery, euQuery, incentivosQuery, metricasQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -41,11 +41,12 @@ function PainelGeral() {
   const eu = useQuery(euQuery());
   const coletas = useQuery(coletasQuery());
   const metricas = useQuery(metricasQuery());
+  const valoresIncentivo = useQuery(incentivosQuery());
 
   const m = metricas.data;
   const recuperado = m ? totalRecuperado(m.materiais) : 0;
   const eficiencia = m ? eficienciaReciclagem(m.materiais) : 0;
-  const incentivos = m ? calcularIncentivos(m.materiais) : null;
+  const incentivos = m && valoresIncentivo.data ? calcularIncentivos(m.materiais, valoresIncentivo.data.tabela) : null;
   const ativos = (coletas.data ?? []).filter((c) => c.status === "em_coleta" || c.status === "em_transito");
   const serie = (m?.serie ?? []).map((d) => ({
     ...d,
@@ -99,7 +100,7 @@ function PainelGeral() {
                 icon={TrendingUp}
                 rotulo="Incentivos ambientais gerados"
                 valor={brl(incentivos?.total)}
-                detalhe="Valor estimado pela venda de recicláveis"
+                detalhe="Calculado com os valores por tonelada vigentes"
               />
               <div className="flex gap-4">
                 <KpiCard className="flex-1" icon={Gauge} rotulo="Eficiência" valor={`${eficiencia.toLocaleString("pt-BR")}%`} detalhe="recuperado/triado" />

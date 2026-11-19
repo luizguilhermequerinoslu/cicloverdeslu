@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  BadgeDollarSign,
   ClipboardList,
   Factory,
   FileBarChart2,
@@ -24,6 +25,11 @@ const NAV = [
   { to: "/unidades", label: "Unidades de Triagem", curto: "Triagem", icon: Factory },
   { to: "/relatorios", label: "Relatórios de Destinação", curto: "Relatórios", icon: FileBarChart2 },
   { to: "/auditoria", label: "Auditoria Blockchain", curto: "Auditoria", icon: ShieldCheck },
+] as const;
+
+const ADMIN_NAV = [
+  { to: "/servidores", label: "Servidores", icon: Users },
+  { to: "/incentivos", label: "Valores de Incentivo", icon: BadgeDollarSign },
 ] as const;
 
 function useSair() {
@@ -75,14 +81,17 @@ function Sidebar({ eu }: { eu: Eu }) {
         {eu.admin && (
           <>
             <p className="px-2 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-muted">Administração</p>
-            <Link
-              to="/servidores"
-              className="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground"
-            >
-              <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-sidebar-primary opacity-0 transition-opacity group-data-[status=active]:opacity-100" />
-              <Users className="size-4.5 group-data-[status=active]:text-sidebar-primary" />
-              Servidores
-            </Link>
+            {ADMIN_NAV.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground"
+              >
+                <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-sidebar-primary opacity-0 transition-opacity group-data-[status=active]:opacity-100" />
+                <item.icon className="size-4.5 group-data-[status=active]:text-sidebar-primary" />
+                {item.label}
+              </Link>
+            ))}
           </>
         )}
       </nav>
@@ -110,11 +119,17 @@ function MobileTopo({ eu }: { eu: Eu }) {
     <header className="sticky top-0 z-30 flex items-center justify-between border-b border-sidebar-border bg-sidebar px-4 py-3 md:hidden">
       <Marca claro />
       <div className="flex items-center gap-1">
-        {eu.admin && (
-          <Link to="/servidores" className="rounded-lg p-2 text-sidebar-muted" aria-label="Servidores">
-            <Users className="size-5" />
-          </Link>
-        )}
+        {eu.admin &&
+          ADMIN_NAV.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="rounded-lg p-2 text-sidebar-muted data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-primary"
+              aria-label={item.label}
+            >
+              <item.icon className="size-5" />
+            </Link>
+          ))}
         <button onClick={sair} className="rounded-lg p-2 text-sidebar-muted" aria-label="Sair">
           <LogOut className="size-5" />
         </button>

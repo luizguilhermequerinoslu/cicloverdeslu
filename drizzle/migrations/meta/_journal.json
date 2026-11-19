@@ -8,6 +8,13 @@
       "when": 1794925958529,
       "tag": "0000_cicloverde_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795091078179,
+      "tag": "0001_incentivos_material",
+      "breakpoints": true
     }
   ]
 }

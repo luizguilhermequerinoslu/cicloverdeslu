@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { calcularIncentivos, calcularPesoLiquido, eficienciaReciclagem } from "./dominio";
+import { calcularIncentivos, calcularPesoLiquido, eficienciaReciclagem, variacaoPercentual } from "./dominio";
 
 describe("Pesagem", () => {
   it("peso líquido = peso bruto − tara", () => {
@@ -24,7 +24,21 @@ describe("Indicadores", () => {
   });
 
   it("incentivos somam R$/t por material e ignoram rejeito", () => {
-    const r = calcularIncentivos({ papel: 1000, metal: 500, rejeito: 9000 });
+    const r = calcularIncentivos({ papel: 1000, metal: 500, rejeito: 9000 }, { papel: 450, metal: 3200 });
     expect(r.total).toBe(450 + 1600);
+  });
+
+  it("incentivos usam os valores atualizados pelo administrador", () => {
+    const r = calcularIncentivos({ plastico: 2000 }, { plastico: 1500 });
+    expect(r.total).toBe(3000);
+  });
+
+  it("material sem valor cadastrado não gera incentivo", () => {
+    expect(calcularIncentivos({ vidro: 5000 }, {}).total).toBe(0);
+  });
+
+  it("variação percentual entre valor anterior e novo", () => {
+    expect(variacaoPercentual(400, 500)).toBe(25);
+    expect(variacaoPercentual(0, 500)).toBeNull();
   });
 });

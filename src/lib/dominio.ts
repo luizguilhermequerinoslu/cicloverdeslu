@@ -46,15 +46,18 @@ export const MATERIAIS = [
 export type Material = (typeof MATERIAIS)[number]["key"];
 export type Composicao = Record<Material, number>;
 
-/** Valor de incentivo ambiental por tonelada recuperada (R$/t). */
-export const INCENTIVO_POR_TONELADA: Record<Material, number> = {
-  papel: 450,
-  plastico: 1100,
-  vidro: 180,
-  metal: 3200,
-  organicos: 90,
-  rejeito: 0,
-};
+/** Materiais que geram incentivo ambiental (rejeito não gera). */
+export const MATERIAIS_INCENTIVADOS = ["papel", "plastico", "vidro", "metal", "organicos"] as const;
+export type MaterialIncentivado = (typeof MATERIAIS_INCENTIVADOS)[number];
+
+/** Valor de incentivo ambiental por tonelada recuperada (R$/t), definido pelos administradores. */
+export type TabelaIncentivos = Partial<Record<Material, number>>;
+
+/** Variação percentual entre o valor anterior e o novo (null quando o anterior é zero). */
+export function variacaoPercentual(anterior: number, novo: number) {
+  if (!Number.isFinite(anterior) || anterior === 0) return null;
+  return round2(((novo - anterior) / anterior) * 100);
+}
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -78,10 +81,10 @@ export function calcularPesoLiquido(bruto: number, tara: number): ResultadoPesag
   return { liquido: round2(bruto - tara), erro: null, proporcaoTara: tara / bruto };
 }
 
-export function calcularIncentivos(materiais: Partial<Composicao>) {
+export function calcularIncentivos(materiais: Partial<Composicao>, tabela: TabelaIncentivos) {
   const porMaterial = MATERIAIS.filter((m) => m.key !== "rejeito").map((m) => {
     const kg = Number(materiais[m.key] ?? 0);
-    return { ...m, kg, valor: round2((kg / 1000) * INCENTIVO_POR_TONELADA[m.key]) };
+    return { ...m, kg, valor: round2((kg / 1000) * Number(tabela[m.key] ?? 0)) };
   });
   return { porMaterial, total: round2(porMaterial.reduce((s, m) => s + m.valor, 0)) };
 }
@@ -114,3 +117,6 @@ export const dataHora = (iso: string | null | undefined) =>
     : "—";
 
 export const hashCurto = (h: string | null | undefined) => (h ? `${h.slice(0, 10)}…${h.slice(-6)}` : "—");
+
+export const brlCentavos = (n: number | null | undefined) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2 }).format(Number(n ?? 0));

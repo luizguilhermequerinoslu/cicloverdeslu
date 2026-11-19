@@ -36,6 +36,7 @@ const EVENTOS: Record<string, { label: string; cor: string }> = {
   STATUS_TRIADO: { label: "Status: triado", cor: "bg-status-triado" },
   DESTINACAO_FINAL: { label: "Destinação final", cor: "bg-status-destinado" },
   STATUS_DESTINADO: { label: "Status: destinado", cor: "bg-status-destinado" },
+  INCENTIVO_ATUALIZADO: { label: "Incentivo atualizado", cor: "bg-ocean" },
 };
 
 interface Verificacao {
