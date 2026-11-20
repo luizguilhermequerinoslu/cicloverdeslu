@@ -92,7 +92,7 @@ function Incentivos() {
       setMotivo("");
       qc.invalidateQueries({ queryKey: ["incentivos"] });
       qc.invalidateQueries({ queryKey: ["auditoria"] });
-      notificarSucesso("Valores de incentivo atualizados!", `${n} ${n === 1 ? "material alterado" : "materiais alterados"} e selado(s) na auditoria.`);
+      notificarSucesso("Valores de incentivo atualizados!", n === 1 ? "1 material alterado e selado na auditoria." : `${n} materiais alterados e selados na auditoria.`);
     },
     onError: notificarFalha,
   });
@@ -135,12 +135,14 @@ function Incentivos() {
                       <div key={k} className="flex flex-wrap items-center gap-3 py-3">
                         <span className="size-3 shrink-0 rounded-full" style={{ background: info.cor }} />
                         <div className="min-w-0 flex-1">
-                          <Label htmlFor={`valor-${k}`} className="text-sm font-semibold">
-                            {info.label}
-                          </Label>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Label htmlFor={`valor-${k}`} className="text-sm font-semibold">
+                              {info.label}
+                            </Label>
+                            {mudou && !invalido && <Variacao anterior={atuais[k] ?? 0} novo={n} />}
+                          </div>
                           <p className="text-xs text-muted-foreground">Atual: {brlCentavos(atuais[k])}/t</p>
                         </div>
-                        {mudou && !invalido && <Variacao anterior={atuais[k] ?? 0} novo={n} />}
                         <div className="relative w-40">
                           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
                           <Input

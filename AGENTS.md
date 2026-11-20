@@ -36,3 +36,4 @@ use the editor.
 - Data is read from the browser Supabase client under RLS; access is granted by rows in `user_roles` (`is_servidor`), never by profile fields.
 - Uploaded photos/receipts live in the private `registros` bucket; store the object path in the row and resolve with batched signed URLs.
 - Mobile action buttons go in `ThumbBar` (fixed above the bottom nav) so every primary action is in the thumb zone.
+- Incentive rates live in `incentivos_material` and change only via `atualizar_incentivos()`; a trigger writes the immutable `incentivos_historico` row and seals it in the audit chain, so rate history cannot be skipped by the client.
