@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, History, Save, TrendingDown, TrendingUp, Undo2 } from "lucide-react";
+import { ArrowRight, FileSpreadsheet, History, Save, TrendingDown, TrendingUp, Undo2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,10 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { ImportarIncentivos } from "@/components/slu/importar-incentivos";
 import { PageHeader } from "@/components/slu/page-header";
 import { ThumbBar } from "@/components/slu/thumb-bar";
 import { supabase } from "@/integrations/supabase/client";
-import { MATERIAIS, MATERIAIS_INCENTIVADOS, brlCentavos, dataHora, variacaoPercentual, type Material } from "@/lib/dominio";
+import { MATERIAIS, MATERIAIS_INCENTIVADOS, brlCentavos, dataHora, variacaoPercentual, type Material, type MaterialIncentivado } from "@/lib/dominio";
 import { notificarFalha, notificarSucesso } from "@/lib/notify";
 import { euQuery, historicoIncentivosQuery, incentivosQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -62,6 +63,7 @@ function Incentivos() {
   const [rascunho, setRascunho] = useState<Partial<Record<Material, string>>>({});
   const [motivo, setMotivo] = useState("");
   const [filtro, setFiltro] = useState<Material | "todos">("todos");
+  const [importando, setImportando] = useState(false);
 
   const atuais = valores.data?.tabela;
   useEffect(() => {
@@ -82,14 +84,14 @@ function Incentivos() {
   const motivoOk = motivo.trim().length >= 3;
 
   const salvar = useMutation({
-    mutationFn: async () => {
-      const p_valores = Object.fromEntries(alterados.map((k) => [k, paraNumero(rascunho[k] ?? "")]));
-      const { data, error } = await supabase.rpc("atualizar_incentivos", { p_valores, p_motivo: motivo.trim() });
+    mutationFn: async ({ valores, motivo: m }: { valores: Partial<Record<MaterialIncentivado, number>>; motivo: string }) => {
+      const { data, error } = await supabase.rpc("atualizar_incentivos", { p_valores: valores, p_motivo: m });
       if (error) throw error;
       return data;
     },
     onSuccess: (n) => {
       setMotivo("");
+      setImportando(false);
       qc.invalidateQueries({ queryKey: ["incentivos"] });
       qc.invalidateQueries({ queryKey: ["auditoria"] });
       notificarSucesso("Valores de incentivo atualizados!", n === 1 ? "1 material alterado e selado na auditoria." : `${n} materiais alterados e selados na auditoria.`);
@@ -117,9 +119,14 @@ function Incentivos() {
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <section className="space-y-4 lg:flex-[1.1]">
           <Card className="rounded-2xl border-border/70 p-5 shadow-card">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-semibold">Valores vigentes (R$ por tonelada)</h2>
-              {ultimaAtualizacao && <p className="text-xs text-muted-foreground">Atualizado em {dataHora(ultimaAtualizacao)}</p>}
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-semibold">Valores vigentes (R$ por tonelada)</h2>
+                {ultimaAtualizacao && <p className="text-xs text-muted-foreground">Atualizado em {dataHora(ultimaAtualizacao)}</p>}
+              </div>
+              <Button variant="soft" size="sm" className="hidden md:inline-flex" onClick={() => setImportando(true)} disabled={!atuais}>
+                <FileSpreadsheet /> Importar planilha
+              </Button>
             </div>
 
             <div className="mt-4 divide-y divide-border/70">
@@ -235,16 +242,35 @@ function Incentivos() {
       </div>
 
       <ThumbBar>
-        {alterados.length > 0 && (
+        {alterados.length > 0 ? (
           <Button size="xl" variant="ghost" onClick={desfazer} disabled={salvar.isPending}>
             <Undo2 /> Desfazer
           </Button>
+        ) : (
+          <Button size="xl" variant="soft" className="md:hidden" onClick={() => setImportando(true)} disabled={!atuais}>
+            <FileSpreadsheet /> Importar
+          </Button>
         )}
-        <Button size="xl" variant="cta" onClick={() => salvar.mutate()} disabled={!podeSalvar}>
+        <Button
+          size="xl"
+          variant="cta"
+          onClick={() => salvar.mutate({ valores: Object.fromEntries(alterados.map((k) => [k, paraNumero(rascunho[k] ?? "")])), motivo: motivo.trim() })}
+          disabled={!podeSalvar}
+        >
           <Save />
           {salvar.isPending ? "Salvando…" : alterados.length > 0 ? `Salvar ${alterados.length} ${alterados.length === 1 ? "valor" : "valores"}` : "Salvar valores"}
         </Button>
       </ThumbBar>
+
+      {atuais && (
+        <ImportarIncentivos
+          aberto={importando}
+          aoMudarAberto={setImportando}
+          atuais={atuais}
+          salvando={salvar.isPending}
+          aoSalvar={(valores, m) => salvar.mutate({ valores, motivo: m })}
+        />
+      )}
     </div>
   );
 }

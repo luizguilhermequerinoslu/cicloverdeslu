@@ -37,3 +37,4 @@ use the editor.
 - Uploaded photos/receipts live in the private `registros` bucket; store the object path in the row and resolve with batched signed URLs.
 - Mobile action buttons go in `ThumbBar` (fixed above the bottom nav) so every primary action is in the thumb zone.
 - Incentive rates live in `incentivos_material` and change only via `atualizar_incentivos()`; a trigger writes the immutable `incentivos_historico` row and seals it in the audit chain, so rate history cannot be skipped by the client.
+- Spreadsheet imports are parsed in the browser (SheetJS loaded with dynamic import; CSV via our own parser to keep pt-BR numbers intact) and validated by pure functions in `src/lib/importar-incentivos.ts`; saving still goes through `atualizar_incentivos()` so history and audit rules apply.
