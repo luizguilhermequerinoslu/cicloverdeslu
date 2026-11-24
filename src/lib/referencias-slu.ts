@@ -1,0 +1,263 @@
+import type { MaterialIncentivado } from "./dominio";
+
+/** Referências do documento enviado; médias históricas, não cotações atuais. */
+export const FONTES_SLU = {
+  cooperativas: "https://www.slu.df.gov.br/cooperativas-de-catadores",
+  venda: "https://www.slu.df.gov.br/documents/d/slu/relatorio-de-atividades-slu-2024-2",
+  remuneracao: "https://www.slu.df.gov.br/documents/d/slu/relatorio-de-atividades-slu-2025",
+} as const;
+
+export const PRECOS_VENDA_2024: Record<MaterialIncentivado, number> = {
+  papel: 440, plastico: 1120, metal: 1090, vidro: 70, organicos: 0,
+};
+export const MOTIVO_REFERENCIA_SLU = "Relatório de Atividades SLU 2024/2025";
+
+export const REMUNERACAO_SLU = [
+  { unidade: "Galpões", base: 550, bonus: 23.90, maximo: 573.90 },
+  { unidade: "UTMB Asa Sul", base: 510.91, bonus: 23.90, maximo: 534.81 },
+  { unidade: "UTMB P Sul", base: 498.67, bonus: 23.90, maximo: 522.57 },
+] as const;
+
+export function calcularRemuneracaoSLU(entrada: number, rejeito: number, base: number) {
+  if (![entrada, rejeito, base].every(Number.isFinite) || entrada < 0 || rejeito < 0 || rejeito > entrada || base < 0) return null;
+  const elegivelKg = entrada - rejeito;
+  return { elegivelKg, valorBase: Math.round((elegivelKg / 1000) * base * 100) / 100 };
+}
+
+export const COOPERATIVAS_SLU = [
+  {
+    "sigla": "COOPERNOES",
+    "nome": "Coop. de Trabalho e de Material Reciclado e de Educação Ambiental Nova Esperança",
+    "unidade": "CIR – SCIA",
+    "coleta": "SCIA/Estrutural",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "CTELS",
+    "nome": "Coop. de Trabalho Especial Liberdade para Sonhar",
+    "unidade": "CIR – SCIA",
+    "coleta": "Arniqueira",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "RECICLO",
+    "nome": "Coop. de Trabalho de Coleta Seletiva de Materiais Recicláveis e Resíduos Sólidos",
+    "unidade": "CIR – SCIA",
+    "coleta": "Park Way (exceto qd. 3–5)",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "COORACE",
+    "nome": "Coop. de Trabalho de Reciclagem Ambiental da Cidade Estrutural",
+    "unidade": "CIR – SCIA",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "COOPERCAP",
+    "nome": "Coop. de Trabalho de Catadores da Cidade Estrutural",
+    "unidade": "CIR – SCIA",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "AMBIENTE",
+    "nome": "Associação dos Catadores Ambientalistas da Estrutural",
+    "unidade": "CIR – SCIA",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "Flor do Cerrado",
+    "nome": "Coop. de Trabalho de Catadores Flor do Cerrado",
+    "unidade": "CIR – SCIA",
+    "coleta": "Planaltina II",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "Recicla Brasília",
+    "nome": "Associação dos Catadores de Materiais Recicláveis do DF",
+    "unidade": "CIR – SCIA",
+    "coleta": "Lago Sul",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "Construir",
+    "nome": "Coop. de Trabalho de Reciclagem Ambiental",
+    "unidade": "CIR – SCIA",
+    "coleta": "Vicente Pires (Col. Agríc. Samambaia)",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "COOPERLIVRE",
+    "nome": "Coop. de Trabalho dos Catadores de Materiais Recicláveis Cooperlivre",
+    "unidade": "CIR – SCIA",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "Vencendo Obstáculos",
+    "nome": "Cooperativa Vencendo os Obstáculos",
+    "unidade": "CIR – SCIA",
+    "coleta": "Cruzeiro Velho",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "Nova Superação",
+    "nome": "Coop. de Trabalho de Catadores de Mat. Recicláveis e de Educação Ambiental Nova Superação",
+    "unidade": "CIR – SCIA",
+    "coleta": "SIA",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "Recicle a Vida",
+    "nome": "Recicle a Vida Coop. de Trabalho de Catadores do DF",
+    "unidade": "Galpão QNM 28 – Ceilândia",
+    "coleta": "Samambaia",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "ECOLIMPO",
+    "nome": "Coop. de Trabalho de Catadores Ecolimpo Ltda.",
+    "unidade": "Galpão ADE – São Sebastião",
+    "coleta": "Jd. Mangueiral/Jd. Botânico",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "COOPERE",
+    "nome": "Coop. de Trabalho de Catadores de Mat. Recicláveis e Reutilizáveis Ambiental",
+    "unidade": "IRR P Sul – Ceilândia",
+    "coleta": "Riacho Fundo I e II",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "RECICONSTRU",
+    "nome": "Coop. de Trabalho de Reciclagem de Resíduos da Construção Civil e Derivados",
+    "unidade": "IRR P Sul – Ceilândia",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "PLASFERRO",
+    "nome": "Coop. de Trabalho de Reciclagem Ambiental",
+    "unidade": "IRR P Sul – Ceilândia",
+    "coleta": "Jardim Botânico III",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "R3",
+    "nome": "R3 Coop. de Catadores de Santa Maria",
+    "unidade": "Galpão QR 517 – Santa Maria",
+    "coleta": "Santa Maria",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "Renascer",
+    "nome": "Coop. de Trabalho de Catadores de Materiais Recicláveis",
+    "unidade": "Galpão SIA Trecho 17",
+    "coleta": "Candangolândia e N. Bandeirante",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "COOPATIVA",
+    "nome": "Coop. de Trabalho Popular de Coleta Seletiva de Produtos Recicláveis",
+    "unidade": "Galpão SIA Trecho 17",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "COOPERLIMPO",
+    "nome": "Coop. de Trabalho de Catadores do Brasil",
+    "unidade": "SAAN e UTMB Asa Sul",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "COOPERFÉ",
+    "nome": "Coop. de Trabalho dos Catadores Cooperfé",
+    "unidade": "Galpão SCIA Qd. 9",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "CORTRAP",
+    "nome": "Cortrap Coop. de Trabalho de Reciclagem e Produção",
+    "unidade": "Galpão SCIA Qd. 9",
+    "coleta": "Jardim Botânico I",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "CATAGUAR",
+    "nome": "Assoc. dos Catadores de Papel, Papelão e Mat. Recicláveis do Guará",
+    "unidade": "UTMB P Sul – Ceilândia",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "APCORC",
+    "nome": "Assoc. Pré-Cooperativista dos Catadores e Recicladores de Ceilândia",
+    "unidade": "UTMB P Sul – Ceilândia",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "Planalto",
+    "nome": "Planalto Cooperativa Ambiental",
+    "unidade": "— (Nova Colina, Sobradinho)",
+    "coleta": "Sobradinho II e Fercal",
+    "servico": "C"
+  },
+  {
+    "sigla": "CRV",
+    "nome": "Coop. de Trabalho de Reciclagem do Varjão",
+    "unidade": "Galpão Varjão Qd. 2",
+    "coleta": "Lago Norte e Varjão",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "Recicla Mais Brasil",
+    "nome": "Coop. de Trabalho Recicla Mais Brasil",
+    "unidade": "Paranoá",
+    "coleta": "Paranoá, Itapoã e Jd. Botânico II",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "Recicla Mais",
+    "nome": "Coop. de Trabalho Reciclamais",
+    "unidade": "Nova Colina – Sobradinho",
+    "coleta": "Planaltina I",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "CRB",
+    "nome": "Coop. de Trabalho de Reciclagem de Brazlândia",
+    "unidade": "IRR Brazlândia",
+    "coleta": "Brazlândia",
+    "servico": "T+C"
+  },
+  {
+    "sigla": "Renove",
+    "nome": "Coop. de Trabalho Renove de Resíduos Sólidos de Brasília",
+    "unidade": "UTMB Asa Sul",
+    "coleta": "—",
+    "servico": "T"
+  },
+  {
+    "sigla": "COOPERDIFE",
+    "nome": "Coop. de Trabalho de Reciclagem Ambiental do DF e RIDE",
+    "unidade": "Galpão Setor de Indústrias – Sobradinho",
+    "coleta": "Sobradinho I",
+    "servico": "T+C"
+  }
+] as const;
+
+export const COOPERATIVAS_A_CONFIRMAR = ["Acoplano", "Coopambiente", "Cootraempocap", "Sonho de Liberdade"] as const;
+
+export function cooperativaPorSigla(sigla: string) {
+  return COOPERATIVAS_SLU.find((c) => c.sigla === sigla);
+}
+
+export function entidadeCooperativa(sigla: string) {
+  const c = cooperativaPorSigla(sigla);
+  return c ? `${c.sigla} — ${c.nome} · ${c.unidade}` : null;
+}

@@ -21,10 +21,20 @@ export const TIPOS_RESIDUO = {
 export type TipoResiduo = keyof typeof TIPOS_RESIDUO;
 
 export const UNIDADES_TRIAGEM = [
-  "CT Asa Sul",
-  "CT Ceilândia",
-  "CT Estrutural",
-  "Usina de Compostagem Asa Sul",
+  "Complexo Integrado de Reciclagem (CIR) – SCIA/Estrutural",
+  "IRR P Sul – Ceilândia",
+  "UTMB Asa Sul",
+  "UTMB P Sul – Ceilândia",
+  "IRR Brazlândia",
+  "Galpões das cooperativas – Santa Maria",
+  "Galpões das cooperativas – São Sebastião",
+  "Galpões das cooperativas – SIA",
+  "Galpões das cooperativas – Sobradinho",
+  "Galpões das cooperativas – Varjão",
+  "Galpões das cooperativas – Paranoá",
+  "Galpões das cooperativas – Ceilândia QNM 28",
+  "Galpões das cooperativas – SCIA Qd. 9",
+  "Galpões das cooperativas – SAAN",
 ] as const;
 
 export const TIPOS_DESTINACAO = {
