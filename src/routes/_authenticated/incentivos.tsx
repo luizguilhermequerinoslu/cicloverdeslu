@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, FileSpreadsheet, History, Save, TrendingDown, TrendingUp, Undo2 } from "lucide-react";
+import { ArrowRight, Building2, ExternalLink, FileSpreadsheet, History, Save, TrendingDown, TrendingUp, Undo2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { MATERIAIS, MATERIAIS_INCENTIVADOS, brlCentavos, dataHora, variacaoPercentual, type Material, type MaterialIncentivado } from "@/lib/dominio";
 import { notificarFalha, notificarSucesso } from "@/lib/notify";
 import { euQuery, historicoIncentivosQuery, incentivosQuery } from "@/lib/queries";
+import { FONTE_MATERIAL, FONTES_SLU, REMUNERACAO_SLU } from "@/lib/referencias-slu";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/incentivos")({
@@ -113,16 +114,59 @@ function Incentivos() {
       <PageHeader
         eyebrow="Administração"
         titulo="Valores de Incentivo"
-        descricao="Defina quanto cada tonelada recuperada gera em incentivo ambiental. Os novos valores passam a valer no painel imediatamente."
+        descricao="Consulte a remuneração do SLU por unidade de triagem e mantenha os valores médios de venda por material."
       />
+
+      <Card className="rounded-2xl border-border/70 p-5 shadow-card">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <Building2 className="size-4 text-ocean" />
+              <h2 className="font-semibold">Remuneração do SLU por tonelada triada</h2>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Depende da unidade de triagem, não do material · contratos vigentes desde 2025 · calculada pelo peso de entrada menos o rejeito.
+            </p>
+          </div>
+          <a
+            href={FONTES_SLU.remuneracao}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-ocean hover:underline"
+          >
+            Relatório de Atividades SLU 2025 (pp. 97–114) <ExternalLink className="size-3" />
+          </a>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 md:flex-row">
+          {REMUNERACAO_SLU.map((r) => (
+            <div key={r.unidade} className="flex-1 rounded-xl border border-border/70 bg-muted/40 p-4">
+              <p className="text-sm font-semibold">{r.unidade}</p>
+              <p className="mt-2 text-2xl font-bold tracking-tight text-ocean tabular-nums">
+                {brlCentavos(r.base)}
+                <span className="text-xs font-normal text-muted-foreground">/t base</span>
+              </p>
+              <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+                Bônus: +{brlCentavos(r.bonus)}/t · Máximo potencial: <strong className="text-foreground">{brlCentavos(r.maximo)}/t</strong>
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-3 text-xs text-muted-foreground">
+          As condições do bônus de R$ 23,90/t não estão confirmadas; o máximo representa apenas o teto potencial. A coleta seletiva é remunerada por contrato anual (R$ 13,4 milhões/ano), não por tonelada.
+        </p>
+      </Card>
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <section className="space-y-4 lg:flex-[1.1]">
           <Card className="rounded-2xl border-border/70 p-5 shadow-card">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-semibold">Valores vigentes (R$ por tonelada)</h2>
-                {ultimaAtualizacao && <p className="text-xs text-muted-foreground">Atualizado em {dataHora(ultimaAtualizacao)}</p>}
+                <h2 className="font-semibold">Preços médios de venda por material (R$/t)</h2>
+                <p className="text-xs text-muted-foreground">
+                  Referência das cooperativas do DF (2024){ultimaAtualizacao ? ` · atualizado em ${dataHora(ultimaAtualizacao)}` : ""}
+                </p>
               </div>
               <Button variant="soft" size="sm" className="hidden md:inline-flex" onClick={() => setImportando(true)} disabled={!atuais}>
                 <FileSpreadsheet /> Importar planilha
@@ -138,6 +182,7 @@ function Incentivos() {
                     const n = paraNumero(texto);
                     const invalido = !Number.isFinite(n) || n < 0;
                     const mudou = alterados.includes(k);
+                    const fonte = FONTE_MATERIAL[k];
                     return (
                       <div key={k} className="flex flex-wrap items-center gap-3 py-3">
                         <span className="size-3 shrink-0 rounded-full" style={{ background: info.cor }} />
@@ -146,9 +191,22 @@ function Incentivos() {
                             <Label htmlFor={`valor-${k}`} className="text-sm font-semibold">
                               {info.label}
                             </Label>
+                            {!fonte.publicado && (atuais[k] ?? 0) === 0 && (
+                              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Não publicado</span>
+                            )}
                             {mudou && !invalido && <Variacao anterior={atuais[k] ?? 0} novo={n} />}
                           </div>
-                          <p className="text-xs text-muted-foreground">Atual: {brlCentavos(atuais[k])}/t</p>
+                          <p className="text-xs text-muted-foreground">
+                            Atual: {!fonte.publicado && (atuais[k] ?? 0) === 0 ? "R$ 0,00/t (não publicado)" : `${brlCentavos(atuais[k])}/t`}
+                          </p>
+                          <a
+                            href={fonte.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground underline decoration-border hover:text-foreground"
+                          >
+                            Fonte: {fonte.texto}
+                          </a>
                         </div>
                         <div className="relative w-40">
                           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
@@ -210,7 +268,7 @@ function Incentivos() {
             [0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-2xl" />)
           ) : listaHistorico.length === 0 ? (
             <p className="surface p-6 text-sm text-muted-foreground">
-              {filtro === "todos" ? "Nenhuma alteração registrada ainda. Os valores atuais são os provisórios iniciais." : "Nenhuma alteração para este material."}
+              {filtro === "todos" ? "Nenhuma alteração registrada ainda." : "Nenhuma alteração para este material."}
             </p>
           ) : (
             <ol className="space-y-3">

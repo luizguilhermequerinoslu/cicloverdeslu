@@ -33,8 +33,6 @@ export const UNIDADES_TRIAGEM = [
   "Galpões das cooperativas – Varjão",
   "Galpões das cooperativas – Paranoá",
   "Galpões das cooperativas – Ceilândia QNM 28",
-  "Galpões das cooperativas – SCIA Qd. 9",
-  "Galpões das cooperativas – SAAN",
 ] as const;
 
 export const TIPOS_DESTINACAO = {

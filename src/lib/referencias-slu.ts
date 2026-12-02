@@ -12,6 +12,14 @@ export const PRECOS_VENDA_2024: Record<MaterialIncentivado, number> = {
 };
 export const MOTIVO_REFERENCIA_SLU = "Relatório de Atividades SLU 2024/2025";
 
+export const FONTE_MATERIAL: Record<MaterialIncentivado, { texto: string; publicado: boolean; url: string }> = {
+  papel: { texto: "Relatório de Atividades SLU 2024 (média de notas fiscais — R$ 0,44/kg)", publicado: true, url: FONTES_SLU.venda },
+  plastico: { texto: "Relatório de Atividades SLU 2024 (média de notas fiscais — R$ 1,12/kg)", publicado: true, url: FONTES_SLU.venda },
+  vidro: { texto: "Relatório de Atividades SLU 2024 (média de notas fiscais — R$ 0,07/kg)", publicado: true, url: FONTES_SLU.venda },
+  metal: { texto: "Relatório de Atividades SLU 2024 (média de notas fiscais — R$ 1,09/kg)", publicado: true, url: FONTES_SLU.venda },
+  organicos: { texto: "Não publicado no Relatório de Atividades SLU 2024", publicado: false, url: FONTES_SLU.venda },
+};
+
 export const REMUNERACAO_SLU = [
   { unidade: "Galpões", base: 550, bonus: 23.90, maximo: 573.90 },
   { unidade: "UTMB Asa Sul", base: 510.91, bonus: 23.90, maximo: 534.81 },

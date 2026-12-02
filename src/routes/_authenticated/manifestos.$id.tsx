@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/card";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ComposicaoBar } from "@/components/slu/composicao-bar";
 import { FotoUpload } from "@/components/slu/foto-upload";
@@ -43,6 +44,7 @@ import {
 } from "@/lib/dominio";
 import { notificarFalha, notificarSucesso } from "@/lib/notify";
 import { blocosDaColetaQuery, coletaQuery, type Coleta } from "@/lib/queries";
+import { COOPERATIVAS_SLU, FONTES_SLU, cooperativaPorSigla, entidadeCooperativa } from "@/lib/referencias-slu";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/manifestos/$id")({
@@ -404,17 +406,20 @@ function TriagemDrawer({ coleta, aberto, onFechar }: { coleta: Coleta; aberto: b
             <DrawerDescription>Peso de cada fração separada (kg). Peso líquido recebido: {kg(liquido)}.</DrawerDescription>
           </DrawerHeader>
           <div className="space-y-4">
-            <div className="scrollbar-none flex gap-2 overflow-x-auto">
-              {UNIDADES_TRIAGEM.map((u) => (
-                <button
-                  key={u}
-                  type="button"
-                  onClick={() => setUnidade(u)}
-                  className={cn("shrink-0 rounded-full border px-3 py-2 text-xs font-semibold", unidade === u ? "border-primary bg-primary text-primary-foreground" : "bg-card")}
-                >
-                  {u}
-                </button>
-              ))}
+            <div className="space-y-1.5">
+              <Label htmlFor="unidade-triagem">Unidade de triagem</Label>
+              <Select value={unidade} onValueChange={setUnidade}>
+                <SelectTrigger id="unidade-triagem" className="h-12 text-left">
+                  <SelectValue placeholder="Selecione a unidade" />
+                </SelectTrigger>
+                <SelectContent className="z-[60] max-h-72 w-[var(--radix-select-trigger-width)]">
+                  {UNIDADES_TRIAGEM.map((u) => (
+                    <SelectItem key={u} value={u} className="whitespace-normal py-2">
+                      {u}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex flex-wrap gap-3">
               {MATERIAIS.map((m) => (
@@ -449,19 +454,27 @@ function TriagemDrawer({ coleta, aberto, onFechar }: { coleta: Coleta; aberto: b
   );
 }
 
-const ENTIDADES = ["Cooperativa Renascer do Cerrado", "Associação Recicla DF", "Compostagem Verde Vida", "Aterro Sanitário de Brasília"];
-
 function DestinacaoDrawer({ coleta, aberto, onFechar }: { coleta: Coleta; aberto: boolean; onFechar: () => void }) {
   const qc = useQueryClient();
+  const [siglaCooperativa, setSiglaCooperativa] = useState("");
   const [entidade, setEntidade] = useState("");
   const [tipo, setTipo] = useState<TipoDestinacao>("cooperativa");
   const [comprovante, setComprovante] = useState<string | null>(null);
+
+  const cooperativaSelecionada = cooperativaPorSigla(siglaCooperativa);
+  const entidadeFinal = tipo === "cooperativa" ? (entidadeCooperativa(siglaCooperativa) ?? "") : entidade.trim();
+
+  function mudarTipo(novo: TipoDestinacao) {
+    setTipo(novo);
+    if (novo === "cooperativa") setEntidade("");
+    else setSiglaCooperativa("");
+  }
 
   const salvar = useMutation({
     mutationFn: async () => {
       const { error } = await supabase
         .from("destinacao")
-        .insert({ coleta_id: coleta.id, entidade_recebedora: entidade.trim(), tipo_destinacao: tipo, comprovante_url: comprovante });
+        .insert({ coleta_id: coleta.id, entidade_recebedora: entidadeFinal, tipo_destinacao: tipo, comprovante_url: comprovante });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -481,19 +494,12 @@ function DestinacaoDrawer({ coleta, aberto, onFechar }: { coleta: Coleta; aberto
             <DrawerDescription>Informe quem recebeu o material e anexe o comprovante.</DrawerDescription>
           </DrawerHeader>
           <div className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="entidade">Entidade recebedora</Label>
-              <Input id="entidade" list="entidades" value={entidade} onChange={(e) => setEntidade(e.target.value)} className="h-12" placeholder="Nome da cooperativa ou empresa" />
-              <datalist id="entidades">
-                {ENTIDADES.map((e) => <option key={e} value={e} />)}
-              </datalist>
-            </div>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(TIPOS_DESTINACAO) as TipoDestinacao[]).map((t) => (
                 <button
                   key={t}
                   type="button"
-                  onClick={() => setTipo(t)}
+                  onClick={() => mudarTipo(t)}
                   className={cn("rounded-xl border px-3 py-2.5 text-sm font-medium", tipo === t ? "border-primary bg-primary-soft text-primary ring-2 ring-primary/20" : "bg-card")}
                 >
                   <Package className="mr-1.5 inline size-3.5" />
@@ -501,8 +507,49 @@ function DestinacaoDrawer({ coleta, aberto, onFechar }: { coleta: Coleta; aberto
                 </button>
               ))}
             </div>
+            {tipo === "cooperativa" ? (
+              <div className="space-y-2">
+                <Label htmlFor="cooperativa-slu">Cooperativa contratada pelo SLU/DF</Label>
+                <Select value={siglaCooperativa} onValueChange={setSiglaCooperativa}>
+                  <SelectTrigger id="cooperativa-slu" className="h-12 text-left">
+                    <SelectValue placeholder="Selecione a cooperativa" />
+                  </SelectTrigger>
+                <SelectContent className="z-[60] max-h-72 w-[var(--radix-select-trigger-width)]">
+                    {COOPERATIVAS_SLU.map((c) => (
+                    <SelectItem key={c.sigla} value={c.sigla} className="whitespace-normal py-2 leading-snug">
+                        <span className="font-semibold">{c.sigla}</span> — {c.nome} ({c.unidade})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {cooperativaSelecionada && (
+                  <div className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
+                    <p className="font-semibold text-foreground">{cooperativaSelecionada.sigla} — {cooperativaSelecionada.nome}</p>
+                    <p className="mt-0.5">Unidade: {cooperativaSelecionada.unidade}</p>
+                  </div>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  Fonte:{" "}
+                  <a href={FONTES_SLU.cooperativas} target="_blank" rel="noreferrer" className="underline hover:text-foreground">
+                    Lista oficial de cooperativas do SLU (21/09/2026)
+                  </a>
+                  .
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <Label htmlFor="entidade">Entidade recebedora</Label>
+                <Input
+                  id="entidade"
+                  value={entidade}
+                  onChange={(e) => setEntidade(e.target.value)}
+                  className="h-12"
+                  placeholder="Nome da indústria, usina ou aterro"
+                />
+              </div>
+            )}
             <FotoUpload rotulo="Comprovante de entrega" pasta="comprovantes" aceita="image/*,application/pdf" valor={comprovante} onChange={setComprovante} />
-            <Button size="xl" variant="cta" className="w-full" disabled={!entidade.trim() || salvar.isPending} onClick={() => salvar.mutate()}>
+            <Button size="xl" variant="cta" className="w-full" disabled={!entidadeFinal || salvar.isPending} onClick={() => salvar.mutate()}>
               {salvar.isPending ? <Loader2 className="animate-spin" /> : <FileCheck2 />} Finalizar Destinação
             </Button>
           </div>
