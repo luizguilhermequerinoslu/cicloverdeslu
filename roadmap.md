@@ -9,3 +9,6 @@
 - [x] Atualizar preços de venda com histórico e fontes de 2024/2025
 - [x] Exibir remuneração por unidade, cálculo sem rejeito e bônus não confirmado
 - [x] Verificar valores, seleção de cooperativas e telas no celular
+- [x] Finalizar PowerPoint com plano de trabalho e notas de fala
+- [x] Mapear quatro referenciais OWASP e distinguir requisitos de controles comprovados
+- [x] Revisar todos os slides e entregar o PowerPoint
