@@ -31,3 +31,9 @@ describe("Referências SLU enviadas", () => {
     expect(UNIDADES_TRIAGEM).not.toContain("CT Asa Sul");
   });
 });
+import { resumoRedeSLU as resumo, CONTRATO_COLETA_SELETIVA_ANUAL as contrato } from "./referencias-slu";
+describe("rede SLU", () => {
+  it("conta 32 cooperativas, 4 a confirmar", () => { const r = resumo(); expect(r.cooperativas).toBe(32); expect(r.aConfirmar).toBe(4); });
+  it("CIR – SCIA concentra 12 cooperativas", () => { expect(resumo().porUnidade[0]).toEqual({ unidade: "CIR – SCIA", total: 12 }); });
+  it("contrato de coleta seletiva é R$ 13,4 milhões/ano", () => { expect(contrato).toBe(13_400_000); });
+});

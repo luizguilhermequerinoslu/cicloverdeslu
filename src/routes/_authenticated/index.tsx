@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from "recharts";
-import { Gauge, PlusCircle, Recycle, TrendingUp, Truck } from "lucide-react";
+import { Building2, FileText, Gauge, Info, PlusCircle, Recycle, TrendingUp, Truck, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,6 +13,7 @@ import { MapaOperacional } from "@/components/slu/mapa-operacional";
 import { ThumbBar } from "@/components/slu/thumb-bar";
 import { useColetasRealtime } from "@/hooks/use-coletas-realtime";
 import { brl, calcularIncentivos, eficienciaReciclagem, toneladas, totalRecuperado } from "@/lib/dominio";
+import { CONTRATO_COLETA_SELETIVA_ANUAL, FONTES_SLU, REMUNERACAO_SLU, resumoRedeSLU } from "@/lib/referencias-slu";
 import { coletasQuery, euQuery, incentivosQuery, metricasQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/")({
@@ -66,6 +67,13 @@ function PainelGeral() {
           <p className="text-sm text-muted-foreground">Mapa de Rastreabilidade Operacional · atualização em tempo real</p>
         </div>
       </header>
+
+      <RedeSLU />
+
+      <p className="flex items-start gap-2 rounded-2xl border border-border/70 bg-card p-3 text-xs text-muted-foreground">
+        <Info className="mt-0.5 size-4 shrink-0 text-ocean" />
+        Indicadores abaixo vêm dos manifestos registrados no sistema. As equipes e coletas atuais são de demonstração até a importação dos registros operacionais do SLU.
+      </p>
 
       <section className="flex flex-col gap-4 lg:flex-row">
         <div className="lg:flex-[1.75]">
@@ -198,6 +206,55 @@ function PainelGeral() {
           </Link>
         </Button>
       </ThumbBar>
+    </div>
+  );
+}
+
+function RedeSLU() {
+  const r = resumoRedeSLU();
+  const milhoes = (CONTRATO_COLETA_SELETIVA_ANUAL / 1_000_000).toLocaleString("pt-BR");
+  return (
+    <section className="rounded-3xl border border-border/70 bg-card p-5 shadow-card">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="eyebrow">Dados oficiais SLU/DF</p>
+          <h2 className="mt-1 text-lg font-semibold">Rede contratada de reciclagem</h2>
+        </div>
+        <a href={FONTES_SLU.cooperativas} target="_blank" rel="noreferrer" className="text-xs font-semibold text-primary hover:underline">
+          Fonte: lista oficial (21/09/2026) e Relatório 2025
+        </a>
+      </div>
+      <div className="mt-4 flex flex-col gap-4 lg:flex-row">
+        <div className="flex flex-wrap gap-3 lg:flex-1">
+          <Dado icon={Users} valor={r.cooperativas} rotulo="cooperativas contratadas" extra={`+${r.aConfirmar} a confirmar`} />
+          <Dado icon={Building2} valor={r.unidades} rotulo="galpões e unidades" extra={`${r.triagem} fazem triagem`} />
+          <Dado icon={Truck} valor={r.coleta} rotulo="na coleta seletiva" extra="por região administrativa" />
+          <Dado icon={FileText} valor={`R$ ${milhoes} mi`} rotulo="contrato anual da coleta seletiva" extra="pago por contrato, não por tonelada" destaque />
+        </div>
+        <div className="space-y-2 lg:w-80">
+          <p className="text-xs font-semibold text-muted-foreground">Remuneração por tonelada triada (desde 2025)</p>
+          {REMUNERACAO_SLU.map((u) => (
+            <div key={u.unidade} className="flex items-center justify-between rounded-xl bg-muted/60 px-3 py-2 text-sm">
+              <span>{u.unidade}</span>
+              <span className="font-bold text-ocean">R$ {u.base.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}/t</span>
+            </div>
+          ))}
+          <p className="text-[11px] text-muted-foreground">Bônus de até R$ 23,90/t com condições não confirmadas. Base: entrada menos rejeito.</p>
+          <p className="text-xs font-semibold text-muted-foreground">Maiores polos</p>
+          <p className="text-xs">{r.porUnidade.slice(0, 3).map((u) => `${u.unidade} (${u.total})`).join(" · ")}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Dado({ icon: Icon, valor, rotulo, extra, destaque }: { icon: typeof Users; valor: string | number; rotulo: string; extra: string; destaque?: boolean }) {
+  return (
+    <div className="min-w-[45%] flex-1 rounded-2xl bg-muted/50 p-4 sm:min-w-[40%]">
+      <Icon className={destaque ? "size-5 text-ocean" : "size-5 text-primary"} />
+      <p className={`mt-2 text-2xl font-bold tracking-tight ${destaque ? "text-ocean" : ""}`}>{valor}</p>
+      <p className="text-xs font-medium">{rotulo}</p>
+      <p className="text-[11px] text-muted-foreground">{extra}</p>
     </div>
   );
 }

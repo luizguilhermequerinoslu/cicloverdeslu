@@ -12,3 +12,5 @@
 - [x] Finalizar PowerPoint com plano de trabalho e notas de fala
 - [x] Mapear quatro referenciais OWASP e distinguir requisitos de controles comprovados
 - [x] Revisar todos os slides e entregar o PowerPoint
+- [x] Painel Geral reflete rede real (cooperativas, galpões, contratos)
+- [ ] Importar equipes e coletas operacionais reais — aguardando exportação do SLU

@@ -269,3 +269,17 @@ export function entidadeCooperativa(sigla: string) {
   const c = cooperativaPorSigla(sigla);
   return c ? `${c.sigla} — ${c.nome} · ${c.unidade}` : null;
 }
+
+/** Contrato anual da coleta seletiva (Relatório SLU 2025): pago por contrato, não por tonelada. */
+export const CONTRATO_COLETA_SELETIVA_ANUAL = 13_400_000;
+
+/** Resumo da rede contratada a partir da lista oficial (sem dados operacionais). */
+export function resumoRedeSLU() {
+  const coop = COOPERATIVAS_SLU;
+  const triagem = coop.filter((c) => c.servico.includes("T")).length;
+  const coleta = coop.filter((c) => c.servico.includes("C")).length;
+  const unidades = new Map<string, number>();
+  for (const c of coop) if (!c.unidade.startsWith("—")) unidades.set(c.unidade, (unidades.get(c.unidade) ?? 0) + 1);
+  const porUnidade = [...unidades].map(([unidade, total]) => ({ unidade, total })).sort((a, b) => b.total - a.total);
+  return { cooperativas: coop.length, aConfirmar: COOPERATIVAS_A_CONFIRMAR.length, triagem, coleta, unidades: porUnidade.length, porUnidade };
+}
