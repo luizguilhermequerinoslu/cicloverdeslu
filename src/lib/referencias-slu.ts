@@ -283,3 +283,23 @@ export function resumoRedeSLU() {
   const porUnidade = [...unidades].map(([unidade, total]) => ({ unidade, total })).sort((a, b) => b.total - a.total);
   return { cooperativas: coop.length, aConfirmar: COOPERATIVAS_A_CONFIRMAR.length, triagem, coleta, unidades: porUnidade.length, porUnidade };
 }
+
+/** Painel SLU "Remoção do Descarte Irregular" (2026, jan–fev), enviado pelo usuário. */
+export const DESCARTE_IRREGULAR_2026 = {
+  periodo: "jan–fev/2026",
+  valorPago: 10_887_561.37,
+  coletas: 11_346,
+  toneladas: 98_585.22,
+  porMes: [{ mes: "Janeiro", t: 52_500 }, { mes: "Fevereiro", t: 46_100 }],
+  maioresRA: [{ ra: "Ceilândia", t: 10_720.25 + 5_911.65 }, { ra: "Arniqueira", t: 1_666.47 + 2_695.4 }, { ra: "Brazlândia", t: 2_017.97 + 2_485.04 }],
+} as const;
+
+/** Relatório de arrecadação (boletos de transportadores de entulho), enviado pelo usuário. */
+export const ARRECADACAO_ENTULHO = {
+  total: 688_374.85,
+  mesesNegativos: 5,
+} as const;
+
+export function custoPorTonelada(valor: number, t: number) {
+  return t > 0 ? Math.round((valor / t) * 100) / 100 : 0;
+}

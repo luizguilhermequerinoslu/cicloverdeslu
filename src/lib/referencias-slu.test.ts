@@ -37,3 +37,11 @@ describe("rede SLU", () => {
   it("CIR – SCIA concentra 12 cooperativas", () => { expect(resumo().porUnidade[0]).toEqual({ unidade: "CIR – SCIA", total: 12 }); });
   it("contrato de coleta seletiva é R$ 13,4 milhões/ano", () => { expect(contrato).toBe(13_400_000); });
 });
+
+import { custoPorTonelada as cpt, DESCARTE_IRREGULAR_2026 as D } from "./referencias-slu";
+describe("Descarte irregular", () => {
+  it("custo médio por tonelada", () => {
+    expect(cpt(D.valorPago, D.toneladas)).toBe(110.44);
+    expect(cpt(100, 0)).toBe(0);
+  });
+});

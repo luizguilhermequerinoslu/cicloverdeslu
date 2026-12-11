@@ -13,7 +13,7 @@ import { MapaOperacional } from "@/components/slu/mapa-operacional";
 import { ThumbBar } from "@/components/slu/thumb-bar";
 import { useColetasRealtime } from "@/hooks/use-coletas-realtime";
 import { brl, calcularIncentivos, eficienciaReciclagem, toneladas, totalRecuperado } from "@/lib/dominio";
-import { CONTRATO_COLETA_SELETIVA_ANUAL, FONTES_SLU, REMUNERACAO_SLU, resumoRedeSLU } from "@/lib/referencias-slu";
+import { ARRECADACAO_ENTULHO, custoPorTonelada, DESCARTE_IRREGULAR_2026, CONTRATO_COLETA_SELETIVA_ANUAL, FONTES_SLU, REMUNERACAO_SLU, resumoRedeSLU } from "@/lib/referencias-slu";
 import { coletasQuery, euQuery, incentivosQuery, metricasQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/")({
@@ -69,6 +69,7 @@ function PainelGeral() {
       </header>
 
       <RedeSLU />
+      <DescarteIrregular />
 
       <p className="flex items-start gap-2 rounded-2xl border border-border/70 bg-card p-3 text-xs text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-ocean" />
@@ -256,5 +257,37 @@ function Dado({ icon: Icon, valor, rotulo, extra, destaque }: { icon: typeof Use
       <p className="text-xs font-medium">{rotulo}</p>
       <p className="text-[11px] text-muted-foreground">{extra}</p>
     </div>
+  );
+}
+
+function DescarteIrregular() {
+  const d = DESCARTE_IRREGULAR_2026;
+  const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const t = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+  const maior = Math.max(...d.porMes.map((m) => m.t));
+  return (
+    <section className="rounded-3xl border border-border/70 bg-card p-5 shadow-card">
+      <p className="eyebrow">Dados SLU/DF · {d.periodo}</p>
+      <h2 className="mt-1 text-lg font-semibold">Remoção do descarte irregular</h2>
+      <div className="mt-4 flex flex-col gap-4 lg:flex-row">
+        <div className="flex flex-wrap gap-3 lg:flex-1">
+          <Dado icon={Truck} valor={`${t(d.toneladas)} t`} rotulo="recolhidas" extra={`${d.coletas.toLocaleString("pt-BR")} coletas realizadas`} />
+          <Dado icon={FileText} valor={brl(d.valorPago)} rotulo="valores pagos" extra={`≈ ${brl(custoPorTonelada(d.valorPago, d.toneladas))}/t`} destaque />
+          <Dado icon={TrendingUp} valor={brl(ARRECADACAO_ENTULHO.total)} rotulo="arrecadação anual com boletos de entulho" extra={`${ARRECADACAO_ENTULHO.mesesNegativos} meses com saldo negativo — conferir`} destaque />
+        </div>
+        <div className="space-y-2 lg:w-80">
+          <p className="text-xs font-semibold text-muted-foreground">Toneladas por mês</p>
+          {d.porMes.map((m) => (
+            <div key={m.mes}>
+              <div className="flex justify-between text-sm"><span>{m.mes}</span><span className="font-bold">{t(m.t)} t</span></div>
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${(m.t / maior) * 100}%` }} /></div>
+            </div>
+          ))}
+          <p className="pt-1 text-xs font-semibold text-muted-foreground">Maiores regiões</p>
+          <p className="text-xs">{d.maioresRA.map((r) => `${r.ra} (${t(r.t)} t)`).join(" · ")}</p>
+          <p className="text-[11px] text-muted-foreground">Entulho e descarte irregular, separado da coleta seletiva e da triagem. Regiões entre as que aparecem no painel enviado.</p>
+        </div>
+      </div>
+    </section>
   );
 }
