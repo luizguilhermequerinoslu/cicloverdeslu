@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { BadgeCheck, Loader2, MailCheck, ShieldCheck } from "lucide-react";
 
-import heroImg from "@/assets/auth-coleta.jpg";
+import heroAsset from "@/assets/garis-slu-esplanada.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -79,7 +79,7 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen bg-background">
       <div className="relative hidden w-[46%] overflow-hidden lg:block">
-        <img src={heroImg} alt="Servidor do SLU carregando resíduos recicláveis no caminhão" width={1024} height={1280} className="absolute inset-0 size-full object-cover" />
+        <img src={heroAsset.url} alt="Agentes de limpeza do SLU varrendo o Eixo Monumental, com o Congresso Nacional ao fundo" width={1600} height={1066} className="absolute inset-0 size-full object-cover object-[60%_center]" />
         <div className="absolute inset-0 bg-gradient-to-t from-sidebar via-sidebar/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-10 text-sidebar-accent-foreground">
           <p className="eyebrow text-sidebar-primary">Serviço de Limpeza Urbana</p>
